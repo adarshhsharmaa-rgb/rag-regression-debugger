@@ -9,8 +9,8 @@ from ragdebug.investigate import MAX_REPLAYS, diagnose
 class BenchmarkTests(unittest.TestCase):
     def test_reproducible_totals_and_per_case_budget(self):
         results = benchmark(budget=3)
-        self.assertEqual([r["strategy"] for r in results], ["guided", "ordered", "exhaustive"])
-        for report, hits, trials in zip(results, (26, 26, 30), (44, 74, 212)):
+        self.assertEqual([r["strategy"] for r in results], ["guided", "ordered", "learned", "exhaustive"])
+        for report, hits, trials in zip(results, (26, 26, 26, 30), (44, 74, 44, 212)):
             with self.subTest(strategy=report["strategy"]):
                 self.assertEqual(report["cases"], 40)
                 self.assertEqual(report["controls"], 8)
@@ -22,13 +22,13 @@ class BenchmarkTests(unittest.TestCase):
                 self.assertEqual(report["replays"], trials)
                 self.assertEqual(report["recoveries_per_replay"], round(hits / trials, 4))
                 self.assertEqual(report["pipeline_runs"], 80 + trials)
-                self.assertEqual(report["planner_calls"], 0)
+                self.assertEqual(report["planner_calls"], 36 if report["strategy"] == "learned" else 0)
                 if report["strategy"] != "exhaustive":
                     self.assertTrue(all(row["replays"] <= 3 for row in report["rows"]))
 
     def test_exhaustive_search_recovers_all_ties_and_does_not_use_the_bounded_budget(self):
-        guided, ordered, exhaustive = benchmark(budget=0)
-        for report in (guided, ordered):
+        guided, ordered, learned, exhaustive = benchmark(budget=0)
+        for report in (guided, ordered, learned):
             self.assertEqual(report["replays"], 0)
             self.assertEqual(report["localized"], 0)
             self.assertIsNone(report["recoveries_per_replay"])
@@ -69,8 +69,8 @@ class BenchmarkTests(unittest.TestCase):
 
     def test_optional_planner_is_separate_from_the_reference_strategies(self):
         rows = benchmark(budget=1, planner=lambda **inputs: inputs["choices"][0])
-        self.assertEqual([r["strategy"] for r in rows], ["guided", "ordered", "exhaustive", "custom"])
-        self.assertEqual([r["planner_calls"] for r in rows], [0, 0, 0, 32])
+        self.assertEqual([r["strategy"] for r in rows], ["guided", "ordered", "learned", "exhaustive", "custom"])
+        self.assertEqual([r["planner_calls"] for r in rows], [0, 0, 32, 0, 32])
         self.assertEqual(rows[-1]["localized"], rows[1]["localized"])
         self.assertEqual(rows[-1]["replays"], 32)
 
@@ -87,3 +87,8 @@ class BenchmarkTests(unittest.TestCase):
         rows = benchmark(budget=1, planner=choose)
         self.assertTrue(all("planner_model" not in row for row in rows[:-1]))
         self.assertEqual(rows[-1]["planner_model"], choose.model)
+
+    def test_portable_neural_policy_at_budget_five(self):
+        report = evaluate(examples(), "learned", 5)
+        self.assertEqual((report["localized"], report["replays"], report["planner_calls"]), (30, 49, 41))
+        self.assertFalse(any(row["replays"] for row in report["rows"] if row["status"] != "regression"))

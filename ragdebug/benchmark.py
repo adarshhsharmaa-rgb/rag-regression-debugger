@@ -52,6 +52,7 @@ def benchmark(budget: int = 3, planner=None) -> list[dict]:
     results = [
         evaluate(cases, "guided", budget),
         evaluate(cases, "ordered", budget),
+        evaluate(cases, "learned", budget),
         evaluate(cases, "exhaustive", None),
     ]
     if planner is not None:

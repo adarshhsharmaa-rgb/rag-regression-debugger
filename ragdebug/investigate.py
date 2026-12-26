@@ -5,8 +5,9 @@ from copy import deepcopy
 from itertools import combinations
 
 from .pipeline import STAGES, run, validate_pipeline
+from .learned import learned
 
-STRATEGIES = ("guided", "ordered", "exhaustive")
+STRATEGIES = ("guided", "ordered", "learned", "exhaustive")
 MAX_REPLAYS = 2 ** len(STAGES) - 1
 
 
@@ -133,7 +134,9 @@ def diagnose(
     """
     validate_case(case, validate_snapshot=validate_snapshot)
     if strategy not in STRATEGIES or (planner is not None and strategy != "guided"):
-        raise ValueError("Choose guided, ordered or exhaustive. A custom planner requires guided search.")
+        raise ValueError("Choose guided, ordered, learned or exhaustive. A custom planner requires guided search.")
+    if strategy == "learned":
+        planner = learned
     if budget is None:
         budget = MAX_REPLAYS if strategy == "exhaustive" else 3
     if type(budget) is not int or not 0 <= budget <= MAX_REPLAYS:
