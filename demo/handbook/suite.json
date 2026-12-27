@@ -1,0 +1,62 @@
+{
+  "baseline": { "documents": "v1" },
+  "candidate": { "documents": "v2" },
+  "checks": [
+    {
+      "id": "production-retention",
+      "question": "How long does Atlas Build keep production artifacts?",
+      "expected": {
+        "baseline": {
+          "answer": "Atlas Build keeps production artifacts for 30 days.",
+          "citation": "artifact-retention.md"
+        },
+        "candidate": {
+          "answer": "Atlas Build keeps production artifacts for 30 days.",
+          "citation": "artifact-retention.md"
+        }
+      }
+    },
+    {
+      "id": "hosted-timeout",
+      "question": "What is the job timeout for a hosted runner?",
+      "expected": {
+        "baseline": {
+          "answer": "A hosted runner stops a job after 45 minutes.",
+          "citation": "runner-timeout.md"
+        },
+        "candidate": {
+          "answer": "A hosted runner stops a job after 60 minutes.",
+          "citation": "runner-timeout.md"
+        }
+      }
+    },
+    {
+      "id": "team-parallelism",
+      "question": "How many jobs can a Team workspace run in parallel?",
+      "expected": {
+        "baseline": {
+          "answer": "A Team workspace can run 4 jobs in parallel.",
+          "citation": "parallel-jobs.md"
+        },
+        "candidate": {
+          "answer": "A Team workspace can run 8 jobs in parallel.",
+          "citation": "parallel-jobs.md"
+        }
+      }
+    },
+    {
+      "id": "dependency-cache",
+      "question": "Which file determines the dependency cache key?",
+      "expected": {
+        "baseline": {
+          "answer": "Atlas Build derives the dependency cache key from the lockfile.",
+          "citation": "cache-keys.md"
+        },
+        "candidate": {
+          "answer": "Atlas Build derives the dependency cache key from the lockfile.",
+          "citation": "cache-keys.md"
+        }
+      }
+    }
+  ]
+}
