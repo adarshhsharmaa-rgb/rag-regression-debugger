@@ -6,7 +6,17 @@ Find the smallest change that restores a failing answer and its citation. Compar
 
 ## Run it locally
 
-Use Python 3.11 or later. Run `python -m ragdebug diagnose pro-restore` to try the example above.
+Use Python 3.11 or later from this checkout. The dashboard, retrieval engine, trained neural ranker and test suite work offline with the standard library.
+
+```sh
+python -m ragdebug serve
+```
+
+Open [127.0.0.1:8765](http://127.0.0.1:8765/). Select a case, click a stage to inspect the passages and try **Test repair**. This creates a temporary copy. **Edit case → Save JSON** saves a runnable input. **Export report** includes the full trace and original input. Reloading the tab clears custom cases.
+
+For the **Release** view, start with `python -m ragdebug serve --suite demo/handbook/suite.json`. Compare the whole collection with a one-page rollback, then open a question to see the supporting passages.
+
+To enable a local model, start the server with `python -m ragdebug serve --ollama qwen2.5-coder:7b`. Select **Ollama planner** to choose replays, or check **Generate answers** to run the model on the retrieved passages. Both controls start off. **Compare Ollama** runs the planner across the 40 built-in examples. The server accepts `--suite` and `--ollama` together.
 
 For the installed `ragdebug` command, run `python -m pip install .` in a virtual environment. The following examples also work directly from the checkout.
 
@@ -34,7 +44,7 @@ python -m ragdebug suite demo/handbook/suite.json
 | Restore the whole corpus | Pass | Fail | Fail | Pass |
 | Restore only `artifact-retention.md` | Pass | Pass | Pass | Pass |
 
-The debugger replays each proposed intervention across the entire suite. It leaves both source directories untouched. To use your own documents, copy the [manifest](demo/handbook/suite.json), point it to two local folders and edit the questions and release requirements.
+The debugger replays each proposed intervention across the entire suite. It leaves both source directories untouched. To use your own documents, copy the [manifest](demo/handbook/suite.json), point it to two local folders and edit the questions and release requirements. See [input formats and integration](docs/integration.md).
 
 ## How it investigates
 
@@ -84,7 +94,7 @@ The first command asks the model to answer each query. The second asks it to sel
 
 - The reference pipeline uses word windows, BM25, sparse cosine similarity with optional synonym groups, reciprocal rank fusion, a configurable reranker and deterministic first-sentence extraction.
 - Answer checks normalize whitespace and case. Citations must match by ID and appear in the selected context. The evaluator does not judge paraphrases or prove that a passage entails an answer.
-- Use the Python adapter for custom retrievers, deployed generators or private indexes. The built-in Ollama adapters use the local service on port 11434 and never download a model.
+- Use the [Python adapter](docs/integration.md#connect-an-existing-pipeline) for custom retrievers, deployed generators or private indexes. The built-in Ollama adapters use the local service on port 11434 and never download a model.
 - JSON reports contain document text. Keep sensitive files in the ignored `local/` or `reports/` directories, and review reports before sharing.
 
-[Training experiment](experiments/README.md) · [Ollama measurements](docs/ollama.md) · [Build plan](PLAN.md)
+[Integration guide](docs/integration.md) · [Training experiment](experiments/README.md) · [Ollama measurements](docs/ollama.md) · [Build plan](PLAN.md)

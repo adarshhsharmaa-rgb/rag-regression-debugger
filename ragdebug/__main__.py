@@ -25,6 +25,10 @@ def _case(source: str, *, builtin_only: bool = False) -> dict:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ragdebug", description="Replay and diagnose RAG regressions.")
     commands = parser.add_subparsers(dest="command")
+    serve = commands.add_parser("serve", help="open the dashboard server on 127.0.0.1")
+    serve.add_argument("--port", type=int, default=8765)
+    serve.add_argument("--ollama", metavar="MODEL", help="enable this local model as an optional planner and generator")
+    serve.add_argument("--suite", type=Path, metavar="MANIFEST", help="inspect this release suite in the dashboard")
     commands.add_parser("list", help="show built-in investigations")
     export = commands.add_parser("export", help="print an editable example as JSON")
     export.add_argument("id", nargs="?", default="pro-restore")
@@ -36,7 +40,7 @@ def _parser() -> argparse.ArgumentParser:
     suite.add_argument("--budget", type=int, help="replay limit per question")
     suite.add_argument("--strategy", choices=STRATEGIES, default="guided")
     output = suite.add_mutually_exclusive_group()
-    output.add_argument("--extract", metavar="ID", help="export one case as JSON")
+    output.add_argument("--extract", metavar="ID", help="export one case for the dashboard")
     output.add_argument("--json", action="store_true")
     suite.add_argument("--check", action="store_true", help="exit 1 for any failing release check")
     audit = commands.add_parser("diagnose", help="compare two releases and try targeted rollbacks")
@@ -117,8 +121,10 @@ def _suite(args) -> int:
 def main(argv=None) -> int:
     args = _parser().parse_args(argv)
     try:
-        if args.command is None:
-            _parser().print_help()
+        if args.command in (None, "serve"):
+            from .web import serve
+            serve(getattr(args, "port", 8765), ollama=getattr(args, "ollama", None),
+                  suite=getattr(args, "suite", None))
         elif args.command == "list":
             for item in examples():
                 print(f"{item['id']:28} {item['title']}")

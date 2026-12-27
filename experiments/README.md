@@ -8,8 +8,9 @@ downloads, external data, GPU or Ollama server.
 python -m experiments.learned_policy
 ```
 
-The debugger includes [trained weights](../ragdebug/data/policy.json).
-Inference uses the same two matrix products and
+The dashboard and CLI already include [trained weights](../ragdebug/data/policy.json).
+Run `python -m ragdebug diagnose sandbox-lifetime --strategy learned --budget 5`
+without PyTorch to use them. Inference uses the same two matrix products and
 tanh activation in [plain Python](../ragdebug/learned.py).
 
 To regenerate the weights, run

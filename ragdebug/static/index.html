@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RAG Debugger</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#inspect"><img src="/mark.svg" width="32" height="32" alt="">RAG Debugger</a>
+    <nav aria-label="Views">
+      <a href="#inspect" id="inspectNav"><i data-icon="path"></i>Investigate</a>
+      <a href="#release" id="releaseNav" hidden><i data-icon="list"></i>Release</a>
+      <a href="#benchmark" id="benchNav"><i data-icon="chart"></i>Benchmark</a>
+    </nav>
+    <div class="toolbar">
+      <span class="local"><b></b>Local engine</span>
+      <button id="export"><i data-icon="download"></i>Export<span class="wide"> report</span></button>
+    </div>
+  </header>
+  <div class="shell">
+    <aside id="sidebar">
+      <div class="shelf">
+        <div class="row"><h2>Test cases <small id="total"></small></h2>
+          <button id="new" class="square" title="Import a JSON case" aria-label="Import a JSON case"><i data-icon="plus"></i></button>
+          <button id="closeCases" class="square mobile" aria-label="Close sidebar"><i data-icon="close"></i></button>
+        </div>
+        <label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="Search cases…" aria-label="Search cases"></label>
+      </div>
+      <div id="cases"></div>
+      <div class="bottom"><button id="import"><i data-icon="upload"></i>Import JSON</button></div>
+    </aside>
+    <main id="main">
+      <div class="inner">
+        <div class="mobile row"><button id="openCases"><i data-icon="list"></i>Test cases</button></div>
+        <div id="error" hidden role="alert"></div>
+        <div id="progress" role="status" hidden></div>
+        <section id="inspect">
+          <div class="row heading">
+            <div class="meta"><span class="kicker" id="eyebrow"></span><span id="status"></span></div>
+            <div class="controls">
+              <label class="dropdown"><select id="strategy" aria-label="Search strategy">
+                <option value="guided">Guided</option><option value="ordered">Fixed order</option>
+                <option value="learned">Neural ranker</option>
+                <option value="exhaustive">Exhaustive</option></select><i data-icon="down"></i></label>
+              <label class="dropdown"><select id="budget" aria-label="Replay budget"></select><i data-icon="down"></i></label>
+              <button class="primary" id="run"><i data-icon="play"></i>Run replay</button>
+            </div>
+          </div>
+          <div class="model-settings" id="modelOptions" hidden>
+            <label><input type="checkbox" id="generate"> Generate answers with <strong id="modelName"></strong></label>
+          </div>
+          <h1 id="question">Loading cases…</h1>
+          <div id="report" aria-live="polite"></div>
+        </section>
+        <section id="release" hidden></section>
+        <section id="benchmark" hidden>
+          <div class="row heading">
+            <span class="kicker">Evaluation suite</span>
+            <div class="controls">
+              <label class="dropdown"><select id="compareBudget" aria-label="Benchmark replay budget"></select><i data-icon="down"></i></label>
+              <button id="liveCompare" hidden>Compare Ollama</button>
+              <button class="primary" id="compare"><i data-icon="play"></i>Run benchmark</button>
+            </div>
+          </div>
+          <h1>Replay efficiency</h1>
+          <div id="results" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="editor" aria-labelledby="editHeading">
+    <div class="row"><h2 id="editHeading">Edit test case</h2>
+      <button class="square" id="close" aria-label="Close editor"><i data-icon="close"></i></button>
+    </div>
+    <p>Paste a JSON case or open a local file. Running it adds a temporary copy to this tab.</p>
+    <textarea id="json" aria-label="Case JSON" spellcheck="false"></textarea>
+    <div class="row actions"><button id="file"><i data-icon="upload"></i>Open file</button>
+      <input type="file" id="choose" accept="application/json,.json" hidden>
+      <button id="saveCase"><i data-icon="download"></i>Save JSON</button>
+      <button class="primary" id="submit"><i data-icon="play"></i>Run case</button>
+    </div>
+    <p id="invalid" role="alert" hidden></p>
+  </dialog>
+</body>
+</html>
