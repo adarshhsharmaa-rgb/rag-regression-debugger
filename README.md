@@ -6,7 +6,7 @@ Find the smallest change that restores a failing answer and its citation. Compar
 
 ## Run it locally
 
-Use Python 3.11 or later from this checkout. The dashboard, retrieval engine, trained neural ranker and test suite work offline with the standard library.
+Use Python 3.11 or later from this checkout. The dashboard, retrieval engine, trained neural ranker and test suite work offline with the standard library. See the [setup guide](setup.md) for installation and local model options.
 
 ```sh
 python -m ragdebug serve
@@ -97,4 +97,4 @@ The first command asks the model to answer each query. The second asks it to sel
 - Use the [Python adapter](docs/integration.md#connect-an-existing-pipeline) for custom retrievers, deployed generators or private indexes. The built-in Ollama adapters use the local service on port 11434 and never download a model.
 - JSON reports contain document text. Keep sensitive files in the ignored `local/` or `reports/` directories, and review reports before sharing.
 
-[Integration guide](docs/integration.md) · [Training experiment](experiments/README.md) · [Ollama measurements](docs/ollama.md) · [Build plan](PLAN.md)
+[Integration guide](docs/integration.md) · [Training experiment](experiments/README.md) · [Ollama measurements](docs/ollama.md)
