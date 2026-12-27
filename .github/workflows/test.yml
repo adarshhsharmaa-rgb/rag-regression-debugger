@@ -1,0 +1,57 @@
+name: Test the debugger
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ragdebug/**'
+      - 'tests/**'
+      - 'demo/**'
+      - 'experiments/**'
+      - 'pyproject.toml'
+      - '.github/workflows/test.yml'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Check the dashboard script
+        run: node --check ragdebug/static/app.js
+      - name: Run the offline tests
+        run: python -m unittest discover -s tests -v
+      - name: Check the release gate on the intentionally broken handbook
+        run: |
+          status=0
+          python -m ragdebug suite demo/handbook/suite.json --check > "$RUNNER_TEMP/handbook.txt" || status=$?
+          test "$status" -eq 1
+          {
+            echo '### Handbook rollback impact'
+            echo '```'
+            cat "$RUNNER_TEMP/handbook.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install and exercise the packaged application
+        run: |
+          python -m pip install .
+          cd "$RUNNER_TEMP"
+          ragdebug benchmark --budget 5 > benchmark.txt
+          ragdebug repair sync-period | ragdebug diagnose - --check
+          python -c "from ragdebug.web import _respond; assert b'RAG Debugger' in _respond('GET', '/')[1]"
+          {
+            echo '### Search policies with five replays per case'
+            echo '```'
+            cat benchmark.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
