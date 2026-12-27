@@ -1,9 +1,13 @@
+import io
 import json
 import shutil
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from ragdebug import diagnose
+from ragdebug.__main__ import main
 from ragdebug.suite import compare, load_suite
 
 MANIFEST = Path(__file__).resolve().parents[1] / "demo" / "handbook" / "suite.json"
@@ -68,6 +72,16 @@ class SuiteTests(unittest.TestCase):
             self.assertEqual(full["fixed"], ["production-retention"])
             self.assertIn("50,000", page["infeasible"])
             self.assertEqual(result["impact_checks"], 4)
+
+    def test_cli_exit_code_and_extract(self):
+        command = ["suite", str(MANIFEST)]
+        with redirect_stdout(io.StringIO()) as stdout:
+            self.assertEqual(main(command + ["--check"]), 1)
+        self.assertIn("Restore artifact-retention.md", stdout.getvalue())
+        with redirect_stdout(io.StringIO()) as extracted:
+            self.assertEqual(main(command + ["--extract", "production-retention"]), 0)
+        loaded = json.loads(extracted.getvalue())
+        self.assertEqual(diagnose(loaded)["repairs"], [["corpus"]])
 
     def test_subfolders_text_and_overrides(self):
         with TemporaryDirectory() as root:
